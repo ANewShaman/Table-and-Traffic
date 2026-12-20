@@ -1,5 +1,7 @@
 # Table & Traffic Sync
 
+**Live App:** [https://table-and-traffic.amplify.app/](https://table-and-traffic.amplify.app/)
+
 > **Note on Git History:** Sorry for pushing everything in a batch on the last day instead of incremental commits as I built and debugged. I originally was not planning on putting this on GitHub and only realised it was required once I reached the project submission step, so I uploaded it cleanly in stages at the end.
 
 A global, mobile-first 3-step group meet-up planner that works in **any city worldwide** using a pluggable **Amazon Location Service** / **OpenStreetMap** geocoding and routing layer, real-time **Leave-Now** departure sync (`Car`, `Bike`, `Metro`), **Geographic Centroid + Minimax Fairness**, and live road delay reporting.
