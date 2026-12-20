@@ -1,0 +1,15 @@
+services:
+  localstack:
+    image: localstack/localstack:3.8
+    container_name: table-traffic-sync-localstack
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=dynamodb,events,sns
+      - DEFAULT_REGION=ap-south-1
+      - EAGER_SERVICE_LOADING=1
+    volumes:
+      - localstack-data:/var/lib/localstack
+
+volumes:
+  localstack-data:

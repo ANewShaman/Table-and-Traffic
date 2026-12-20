@@ -1,0 +1,35 @@
+﻿# AWS SAM & CloudFormation build artifacts
+.aws-sam/
+samconfig.toml
+*.packaged.yaml
+*.packaged.yml
+
+# Environment variables & secrets (keep these out of Git)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials
+
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+.pytest_cache/
+
+# Frontend / Node (if you have build steps for Amplify)
+node_modules/
+dist/
+build/
+.amplify/
+
+# Windows & VS Code clutter
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log

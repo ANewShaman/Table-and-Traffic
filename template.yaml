@@ -1,0 +1,188 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Table & Traffic Sync - Global group dinner coordination powered by Amazon Location Service,
+  real-time multi-mode Leave-Now timing, Minimax centroid fairness, and DynamoDB TTL.
+
+Globals:
+  Function:
+    Runtime: python3.11
+    Timeout: 15
+    MemorySize: 256
+    Environment:
+      Variables:
+        TABLE_SYNC_TABLE_NAME: !Ref TableSyncPlansTable
+        SNS_TOPIC_ARN: !Ref TableSyncAlertsTopic
+        GEO_PROVIDER: aws
+  Api:
+    Cors:
+      AllowMethods: "'GET,POST,PATCH,DELETE,OPTIONS'"
+      AllowHeaders: "'Content-Type,Authorization,X-Amz-Date,X-Api-Key,X-Amz-Security-Token,X-Host-Token,X-Participant-Token'"
+      AllowOrigin: "'*'"
+
+Resources:
+  TableSyncPlansTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: TableSyncPlans
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: plan_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: plan_id
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  TableSyncAlertsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: TableSyncTrafficAlerts
+
+  TableSyncApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: backend.handlers.api.lambda_handler
+      Description: API Gateway proxy handler for global Table & Traffic Sync
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TableSyncPlansTable
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt TableSyncAlertsTopic.TopicName
+        - Statement:
+            - Effect: Allow
+              Action:
+                - geo-places:*
+                - geo-routes:*
+              Resource: "*"
+      Events:
+        GetPlacesSearch:
+          Type: Api
+          Properties:
+            Path: /places/search
+            Method: get
+        GetPlacesReverse:
+          Type: Api
+          Properties:
+            Path: /places/reverse
+            Method: get
+        GetPlans:
+          Type: Api
+          Properties:
+            Path: /plans
+            Method: get
+        PostPlans:
+          Type: Api
+          Properties:
+            Path: /plans
+            Method: post
+        GetPlanById:
+          Type: Api
+          Properties:
+            Path: /plans/{plan_id}
+            Method: get
+        PatchPlanById:
+          Type: Api
+          Properties:
+            Path: /plans/{plan_id}
+            Method: patch
+        PostRoomNotes:
+          Type: Api
+          Properties:
+            Path: /plans/{plan_id}/notes
+            Method: post
+        PostParticipant:
+          Type: Api
+          Properties:
+            Path: /plans/{plan_id}/participants
+            Method: post
+        PatchParticipant:
+          Type: Api
+          Properties:
+            Path: /plans/{plan_id}/participants/{participant_id}
+            Method: patch
+        DeleteParticipant:
+          Type: Api
+          Properties:
+            Path: /plans/{plan_id}/participants/{participant_id}
+            Method: delete
+        PostSuggestion:
+          Type: Api
+          Properties:
+            Path: /plans/{plan_id}/suggestions
+            Method: post
+        PostTimings:
+          Type: Api
+          Properties:
+            Path: /plans/{plan_id}/timings
+            Method: post
+        PostLockPlan:
+          Type: Api
+          Properties:
+            Path: /plans/{plan_id}/lock
+            Method: post
+        PostTrafficReport:
+          Type: Api
+          Properties:
+            Path: /plans/{plan_id}/traffic
+            Method: post
+        PostFairness:
+          Type: Api
+          Properties:
+            Path: /fairness
+            Method: post
+        PostSimulateSpike:
+          Type: Api
+          Properties:
+            Path: /simulate-spike
+            Method: post
+        PostResetDelays:
+          Type: Api
+          Properties:
+            Path: /reset-delays
+            Method: post
+        GetAlerts:
+          Type: Api
+          Properties:
+            Path: /alerts
+            Method: get
+
+  TableSyncScheduledCheckFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: backend.handlers.scheduled_check.lambda_handler
+      Description: EventBridge scheduled check for AT_RISK and MISSED_GRACE dinner plans
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TableSyncPlansTable
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt TableSyncAlertsTopic.TopicName
+        - Statement:
+            - Effect: Allow
+              Action:
+                - geo-places:*
+                - geo-routes:*
+              Resource: "*"
+      Events:
+        PeriodicPlanCheck:
+          Type: Schedule
+          Properties:
+            Schedule: rate(5 minutes)
+            Name: TableSyncPeriodicRiskCheck
+            Description: Re-evaluate active dinner plans every 5 minutes
+            Enabled: true
+
+Outputs:
+  ApiUrl:
+    Description: API Gateway endpoint URL for Table & Traffic Sync
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/"
+  DynamoDBTableName:
+    Description: DynamoDB table name
+    Value: !Ref TableSyncPlansTable
+  AlertsTopicArn:
+    Description: SNS topic ARN for traffic risk alerts
+    Value: !Ref TableSyncAlertsTopic
