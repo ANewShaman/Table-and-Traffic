@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Table &amp; Traffic</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="winter-glow winter-glow-top" aria-hidden="true"></div>
+    <div class="winter-glow winter-glow-bottom" aria-hidden="true"></div>
+
+    <main class="page-shell">
+      <!-- Mobile-first Header -->
+      <div class="topbar-band">
+        <header class="topbar">
+          <div class="topbar-left">
+            <div class="brand-line">
+              <span class="brand-logo-wrap" aria-hidden="true">
+                <img
+                  src="assets/Gemini_Generated_Image_8c06f6e1d3f7b8b6.png"
+                  alt=""
+                  class="brand-logo"
+                />
+              </span>
+              <span class="brand-kicker">Table &amp; Traffic</span>
+            </div>
+            <div id="room-badges" class="room-badges hidden">
+              <span id="room-id-badge" class="subtle-badge"></span>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <div class="share-popover-anchor">
+              <button
+                id="copy-invite-btn"
+                type="button"
+                class="secondary-btn compact hidden"
+                aria-expanded="false"
+                aria-controls="share-popover"
+              >
+                Copy Invite
+              </button>
+              <div
+                id="share-popover"
+                class="share-popover hidden"
+                role="dialog"
+                aria-label="Share plan"
+              >
+                <div class="share-popover-header">
+                  <span id="share-popover-title" class="share-popover-title">Invite</span>
+                  <button
+                    id="close-share-btn"
+                    type="button"
+                    class="share-close-btn"
+                    aria-label="Close share preview"
+                  >
+                    ×
+                  </button>
+                </div>
+                <pre id="share-preview-text" class="share-preview-text"></pre>
+                <div class="share-popover-footer">
+                  <button id="copy-share-preview-btn" type="button" class="primary-btn compact-primary">
+                    Copy
+                  </button>
+                </div>
+              </div>
+            </div>
+            <button id="toggle-new-room-btn" type="button" class="secondary-btn compact">
+              + New Room
+            </button>
+          </div>
+        </header>
+
+        <div class="string-lights-wrap" aria-hidden="true">
+          <img
+            src="assets/Gemini_Generated_Image_4d098e98e760e2b6.png"
+            alt=""
+            class="string-lights-divider"
+          />
+        </div>
+      </div>
+
+      <!-- Global Blank / Customizable New Room Panel -->
+      <section id="new-room-panel" class="card new-room-panel hidden" aria-label="Start a plan">
+        <div class="card-header compact-header">
+          <div>
+            <h2 class="card-title">Start a plan</h2>
+          </div>
+          <button id="close-new-room-btn" type="button" class="secondary-btn compact hidden">
+            Cancel
+          </button>
+        </div>
+
+        <form id="new-room-form" class="stacked-form">
+          <div class="inline-form-grid">
+            <label class="field-group">
+              <span class="field-label">Occasion</span>
+              <input
+                id="new-room-occasion"
+                class="input-control"
+                type="text"
+                placeholder="e.g. Friday dinner, Birthday meetup"
+                required
+              />
+            </label>
+
+            <label class="field-group">
+              <span class="field-label">Your name</span>
+              <input
+                id="new-room-host-name"
+                class="input-control"
+                type="text"
+                placeholder="Your name"
+                required
+              />
+            </label>
+
+            <div class="field-group place-field-group">
+              <label class="field-label" for="new-room-host-place-input">Starting from</label>
+              <div id="new-room-place-picker" class="place-search-wrap">
+                <div class="place-input-row">
+                  <input
+                    id="new-room-host-place-input"
+                    class="input-control"
+                    type="text"
+                    autocomplete="off"
+                    placeholder="Search any neighbourhood, café, or address..."
+                  />
+                  <button
+                    id="new-room-use-location-btn"
+                    type="button"
+                    class="secondary-btn compact use-location-btn"
+                    title="Use Current Location"
+                    aria-label="Use Current Location"
+                  >
+                    📍
+                  </button>
+                </div>
+                <div id="new-room-host-place-results" class="place-results hidden" role="listbox"></div>
+                <div id="new-room-host-place-status" class="place-status hidden" aria-live="polite"></div>
+                <div id="new-room-host-place-chip" class="selected-place-chip hidden"></div>
+              </div>
+            </div>
+
+            <label class="field-group">
+              <span class="field-label">Transport Mode</span>
+              <select id="new-room-host-mode" class="input-control">
+                <option value="car">Car</option>
+                <option value="bike">Bike / Scooter</option>
+                <option value="metro">Metro / Transit</option>
+              </select>
+            </label>
+
+            <div class="field-group datetime-field-group">
+              <span class="field-label">Date &amp; time (optional)</span>
+              <div class="date-time-pair">
+                <input
+                  id="new-room-date"
+                  class="input-control"
+                  type="date"
+                  aria-label="Event date"
+                />
+                <input
+                  id="new-room-time"
+                  class="input-control"
+                  type="time"
+                  aria-label="Event time"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="new-room-footer">
+            <label class="checkbox-label">
+              <input id="new-room-decide-later" type="checkbox" checked />
+              <span>Pick venue later</span>
+            </label>
+            <button id="create-room-submit-btn" type="submit" class="primary-btn compact-primary">
+              Create plan
+            </button>
+          </div>
+          <p id="new-room-error" class="inline-feedback hidden"></p>
+        </form>
+      </section>
+
+      <!-- Active Room Workspace -->
+      <div id="room-workspace" class="room-workspace hidden">
+        <!-- Hero / Event Card -->
+        <section id="hero-card" class="card hero-card" aria-live="polite">
+          <div class="hero-main">
+            <div class="hero-identity">
+              <div class="hero-eyebrow">
+                <span id="occasion-badge" class="occasion-badge">Meetup</span>
+                <span id="lock-state-pill" class="lock-pill state-planning">Planning</span>
+                <span id="hero-people-count" class="hero-meta-text">0 people synced</span>
+              </div>
+              <h1 id="hero-restaurant-name" class="hero-title">Venue not selected yet</h1>
+              <p id="hero-subline" class="hero-subline">
+                Pick a fair midpoint or custom spot in Step 2 below.
+              </p>
+            </div>
+
+            <div class="hero-status-cluster">
+              <div id="hero-status-pill" class="status-pill status-on-track hidden">ON_TRACK</div>
+              <div class="countdown-box">
+                <span id="hero-countdown-label" class="countdown-label">Event Window</span>
+                <strong id="hero-countdown-value" class="countdown-value">TBD</strong>
+                <span id="hero-margin-note" class="countdown-note">Select venue &amp; time in Step 2</span>
+              </div>
+              <button id="edit-hero-btn" type="button" class="secondary-btn compact hidden">
+                Edit Event
+              </button>
+            </div>
+          </div>
+
+          <!-- Inline Hero Event Editor (Host-only) -->
+          <form id="hero-edit-form" class="hero-edit-form hidden">
+            <div class="inline-form-grid">
+              <label class="field-group">
+                <span class="field-label">Occasion</span>
+                <input id="edit-occasion" class="input-control" type="text" placeholder="e.g. Friday dinner" />
+              </label>
+
+              <label class="field-group">
+                <span class="field-label">Venue Name</span>
+                <input
+                  id="edit-venue-name"
+                  class="input-control"
+                  type="text"
+                  placeholder="Enter restaurant or meetup spot"
+                />
+              </label>
+
+              <div class="field-group place-field-group">
+                <label class="field-label" for="edit-venue-place-input">Venue Location / Address</label>
+                <div class="place-search-wrap">
+                  <div class="place-input-row">
+                    <input
+                      id="edit-venue-place-input"
+                      class="input-control"
+                      type="text"
+                      autocomplete="off"
+                      placeholder="Search any neighbourhood, café, or address..."
+                    />
+                    <button
+                      id="edit-venue-use-location-btn"
+                      type="button"
+                      class="secondary-btn compact use-location-btn"
+                      title="Use Current Location"
+                      aria-label="Use Current Location"
+                    >
+                      📍
+                    </button>
+                  </div>
+                  <div id="edit-venue-place-results" class="place-results hidden" role="listbox"></div>
+                  <div id="edit-venue-place-status" class="place-status hidden" aria-live="polite"></div>
+                  <div id="edit-venue-place-chip" class="selected-place-chip hidden"></div>
+                </div>
+              </div>
+
+              <div class="field-group datetime-field-group">
+                <span class="field-label">Event Date &amp; Time</span>
+                <div class="date-time-pair">
+                  <input
+                    id="edit-event-date"
+                    class="input-control"
+                    type="date"
+                    aria-label="Event date"
+                  />
+                  <input
+                    id="edit-event-time"
+                    class="input-control"
+                    type="time"
+                    aria-label="Event time"
+                  />
+                </div>
+              </div>
+
+              <label class="field-group">
+                <span class="field-label">Grace Period (mins)</span>
+                <input id="edit-grace-mins" class="input-control" type="number" min="0" max="120" />
+              </label>
+
+              <label class="field-group">
+                <span class="field-label">Car Parking Buffer (mins)</span>
+                <input id="edit-parking-mins" class="input-control" type="number" min="0" max="60" />
+              </label>
+            </div>
+            <div class="hero-edit-actions">
+              <button type="submit" class="primary-btn compact-primary">Save Event Details</button>
+              <button id="clear-event-time-btn" type="button" class="secondary-btn compact">
+                Set Time to TBD
+              </button>
+              <button id="cancel-hero-edit-btn" type="button" class="secondary-btn compact">
+                Cancel
+              </button>
+            </div>
+          </form>
+
+          <div id="active-delays-bar" class="active-delays-bar hidden">
+            <span class="active-delays-label">Active Road Delays:</span>
+            <div id="active-delays-chips" class="active-delays-chips"></div>
+            <button id="clear-delays-btn" type="button" class="text-action-btn">
+              Clear delays
+            </button>
+          </div>
+        </section>
+
+        <!-- STEP 1: People -->
+        <section id="section-people" class="card step-card collapsible-card" data-section="people">
+          <div class="card-header">
+            <button
+              type="button"
+              class="section-toggle-btn"
+              data-section-toggle="people"
+              aria-expanded="true"
+            >
+              <span class="section-toggle-text">
+                <span class="step-kicker">Step 1</span>
+                <span class="section-heading-row">
+                  <span class="card-title">People</span>
+                  <span id="summary-people" class="section-summary"></span>
+                </span>
+              </span>
+              <span class="section-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="header-action-slot">
+              <button id="toggle-join-form-btn" type="button" class="secondary-btn compact">
+                + Add Person
+              </button>
+            </div>
+          </div>
+
+          <div class="card-collapse-wrap">
+            <div class="card-collapse-inner">
+              <div id="participants-grid" class="participants-grid"></div>
+
+              <form id="join-form" class="join-form hidden">
+                <div class="join-form-header">
+                  <div class="join-form-title">+ Add Person / Join Room</div>
+                  <button id="close-join-form-btn" type="button" class="text-action-btn">
+                    Close
+                  </button>
+                </div>
+                <div class="inline-form-grid">
+                  <label class="field-group">
+                    <span class="field-label">Nickname</span>
+                    <input
+                      id="join-name"
+                      class="input-control"
+                      type="text"
+                      placeholder="Enter nickname"
+                      required
+                    />
+                  </label>
+
+                  <div class="field-group place-field-group">
+                    <label class="field-label" for="join-place-input">Starting Location</label>
+                    <div class="place-search-wrap">
+                      <div class="place-input-row">
+                        <input
+                          id="join-place-input"
+                          class="input-control"
+                          type="text"
+                          autocomplete="off"
+                          placeholder="Search any neighbourhood, café, or address..."
+                        />
+                        <button
+                          id="join-use-location-btn"
+                          type="button"
+                          class="secondary-btn compact use-location-btn"
+                          title="Use Current Location"
+                          aria-label="Use Current Location"
+                        >
+                          📍
+                        </button>
+                      </div>
+                      <div id="join-place-results" class="place-results hidden" role="listbox"></div>
+                      <div id="join-place-status" class="place-status hidden" aria-live="polite"></div>
+                      <div id="join-place-chip" class="selected-place-chip hidden"></div>
+                    </div>
+                  </div>
+
+                  <label class="field-group">
+                    <span class="field-label">Transport</span>
+                    <select id="join-mode" class="input-control">
+                      <option value="car">Car</option>
+                      <option value="bike">Bike / Scooter</option>
+                      <option value="metro">Metro / Transit</option>
+                    </select>
+                  </label>
+
+                  <label class="field-group">
+                    <span class="field-label">Leave After (opt.)</span>
+                    <input id="join-earliest" class="input-control" type="time" />
+                  </label>
+
+                  <label class="field-group">
+                    <span class="field-label">Exit By (opt.)</span>
+                    <input id="join-must-leave" class="input-control" type="time" />
+                  </label>
+
+                  <div class="field-group field-submit">
+                    <span class="field-label field-label-spacer" aria-hidden="true">&nbsp;</span>
+                    <button id="join-submit-btn" type="submit" class="primary-btn">
+                      Join Room
+                    </button>
+                  </div>
+                </div>
+              </form>
+              <p id="join-feedback" class="inline-feedback hidden"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 2: Venue & time -->
+        <section id="section-venue" class="card step-card collapsible-card" data-section="venue">
+          <div class="card-header">
+            <button
+              type="button"
+              class="section-toggle-btn"
+              data-section-toggle="venue"
+              aria-expanded="true"
+            >
+              <span class="section-toggle-text">
+                <span class="step-kicker">Step 2</span>
+                <span class="section-heading-row">
+                  <span class="card-title">Venue &amp; time</span>
+                  <span id="summary-venue" class="section-summary"></span>
+                </span>
+              </span>
+              <span class="section-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="lock-controls">
+              <button id="lock-toggle-btn" type="button" class="primary-btn compact-primary">
+                Lock Venue &amp; Time
+              </button>
+            </div>
+          </div>
+
+          <div class="card-collapse-wrap">
+            <div class="card-collapse-inner">
+              <div id="needs-review-banner" class="review-banner hidden" role="status">
+                <div class="review-banner-text">
+                  <strong>New guest added</strong> — keep <span id="review-venue-name">this venue</span> locked, or unlock to re-rank suggestions.
+                </div>
+                <div class="review-banner-actions">
+                  <button id="keep-locked-btn" type="button" class="secondary-btn compact">
+                    Keep Locked
+                  </button>
+                  <button id="unlock-rerank-btn" type="button" class="secondary-btn compact">
+                    Unlock to Re-Rank
+                  </button>
+                </div>
+              </div>
+
+              <p id="host-permission-note" class="host-note hidden"></p>
+
+              <!-- Candidate Event Timings + Custom Time Slot Adder -->
+              <div class="timings-block">
+                <div class="timings-header-row">
+                  <span class="section-subhead">Event Timing Options (live constraint checks)</span>
+                </div>
+                <div id="candidate-timings-grid" class="timings-grid"></div>
+                <form id="add-timing-form" class="add-timing-form">
+                  <input
+                    id="custom-timing-input"
+                    class="input-control compact-time-input"
+                    type="time"
+                    aria-label="Custom event time"
+                    required
+                  />
+                  <button type="submit" class="secondary-btn compact add-timing-btn">+ Add Time Slot</button>
+                </form>
+              </div>
+
+              <!-- Tabs: Suggested Meet-Up Spots vs Custom Suggestions -->
+              <div class="tab-bar" role="tablist">
+                <button
+                  id="tab-btn-fairness"
+                  type="button"
+                  class="tab-btn is-active"
+                  role="tab"
+                  aria-selected="true"
+                >
+                  Fairness Rankings (Nearby Spots)
+                </button>
+                <button
+                  id="tab-btn-suggestions"
+                  type="button"
+                  class="tab-btn"
+                  role="tab"
+                  aria-selected="false"
+                >
+                  Custom Suggestions
+                </button>
+              </div>
+
+              <div id="panel-fairness" class="tab-panel">
+                <p id="centroid-summary" class="centroid-summary hidden"></p>
+                <div class="table-scroll-wrap">
+                  <table class="fairness-table">
+                    <thead>
+                      <tr>
+                        <th>Rank</th>
+                        <th>Candidate Spot</th>
+                        <th>Worst Travel</th>
+                        <th>Avg Travel</th>
+                        <th>Max Dist</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="fairness-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div id="panel-suggestions" class="tab-panel hidden">
+                <div id="suggestions-list" class="suggestions-list"></div>
+                <div class="suggestions-toolbar">
+                  <button id="toggle-suggestion-form-btn" type="button" class="secondary-btn compact">
+                    + Add Venue
+                  </button>
+                </div>
+                <form id="suggestion-form" class="join-form hidden">
+                  <div class="join-form-header">
+                    <div class="join-form-title">+ Add a Custom Venue Suggestion</div>
+                    <button id="close-suggestion-form-btn" type="button" class="text-action-btn">
+                      Close
+                    </button>
+                  </div>
+                  <div class="inline-form-grid">
+                    <label class="field-group">
+                      <span class="field-label">Venue Name</span>
+                      <input
+                        id="sug-venue-name"
+                        class="input-control"
+                        type="text"
+                        placeholder="Restaurant or café name"
+                        required
+                      />
+                    </label>
+
+                    <div class="field-group place-field-group">
+                      <label class="field-label" for="sug-place-input">Venue Address / Neighbourhood</label>
+                      <div class="place-search-wrap">
+                        <div class="place-input-row">
+                          <input
+                            id="sug-place-input"
+                            class="input-control"
+                            type="text"
+                            autocomplete="off"
+                            placeholder="Search any neighbourhood, café, or address..."
+                          />
+                          <button
+                            id="sug-use-location-btn"
+                            type="button"
+                            class="secondary-btn compact use-location-btn"
+                            title="Use Current Location"
+                            aria-label="Use Current Location"
+                          >
+                            📍
+                          </button>
+                        </div>
+                        <div id="sug-place-results" class="place-results hidden" role="listbox"></div>
+                        <div id="sug-place-status" class="place-status hidden" aria-live="polite"></div>
+                        <div id="sug-place-chip" class="selected-place-chip hidden"></div>
+                      </div>
+                    </div>
+
+                    <label class="field-group">
+                      <span class="field-label">Proposed Time (opt.)</span>
+                      <input id="sug-time" class="input-control" type="time" />
+                    </label>
+
+                    <label class="field-group">
+                      <span class="field-label">Suggested By</span>
+                      <input id="sug-by" class="input-control" type="text" placeholder="Your name" />
+                    </label>
+
+                    <label class="field-group">
+                      <span class="field-label">Note (opt.)</span>
+                      <input id="sug-notes" class="input-control" type="text" placeholder="Parking / seating note" />
+                    </label>
+
+                    <div class="field-group field-submit">
+                      <span class="field-label field-label-spacer" aria-hidden="true">&nbsp;</span>
+                      <button id="sug-submit-btn" type="submit" class="secondary-btn">Add Suggestion</button>
+                    </div>
+                  </div>
+                  <p id="sug-feedback" class="inline-feedback hidden"></p>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 3: Leave-now timeline & Traffic delays -->
+        <div class="lower-grid">
+          <section id="section-timeline" class="card timeline-card collapsible-card" data-section="timeline">
+            <div class="card-header">
+              <button
+                type="button"
+                class="section-toggle-btn"
+                data-section-toggle="timeline"
+                aria-expanded="true"
+              >
+                <span class="section-toggle-text">
+                  <span class="step-kicker">Step 3</span>
+                  <span class="section-heading-row">
+                    <span class="card-title">Leave-now timeline</span>
+                    <span id="summary-timeline" class="section-summary"></span>
+                  </span>
+                </span>
+                <span class="section-chevron" aria-hidden="true">▾</span>
+              </button>
+              <div class="timeline-legend">
+                <span class="legend-item">
+                  <span class="legend-swatch swatch-drive"></span>Ride / Metro
+                </span>
+                <span class="legend-item">
+                  <span class="legend-swatch swatch-parking"></span>Park / Walk
+                </span>
+                <span class="legend-item">
+                  <span class="legend-line line-res"></span>Table
+                </span>
+                <span class="legend-item">
+                  <span class="legend-line line-grace"></span>Cutoff
+                </span>
+              </div>
+            </div>
+
+            <div class="card-collapse-wrap">
+              <div class="card-collapse-inner">
+                <div id="timeline-window-bar" class="timeline-window-bar"></div>
+                <div id="timeline-rows" class="timeline-rows"></div>
+              </div>
+            </div>
+          </section>
+
+          <section id="section-traffic" class="card simulator-card collapsible-card is-collapsed" data-section="traffic">
+            <div class="card-header">
+              <button
+                type="button"
+                class="section-toggle-btn"
+                data-section-toggle="traffic"
+                aria-expanded="false"
+              >
+                <span class="section-toggle-text">
+                  <span class="step-kicker">Optional Override</span>
+                  <span class="section-heading-row">
+                    <span class="card-title">Report unexpected delay</span>
+                    <span id="summary-traffic" class="section-summary"></span>
+                  </span>
+                </span>
+                <span class="section-chevron" aria-hidden="true">▸</span>
+              </button>
+            </div>
+
+            <div class="card-collapse-wrap">
+              <div class="card-collapse-inner">
+                <form id="traffic-form" class="spike-controls">
+                  <div class="control-row">
+                    <label class="field-group" for="traffic-area-select">
+                      <span class="field-label">Affected Area / Route</span>
+                      <select id="traffic-area-select" class="input-control"></select>
+                    </label>
+
+                    <div class="field-group">
+                      <div class="slider-label-row">
+                        <label class="field-label" for="traffic-delay-slider">Reported Road Delay</label>
+                        <span id="traffic-delay-readout" class="delay-readout">+15 mins</span>
+                      </div>
+                      <input
+                        id="traffic-delay-slider"
+                        class="range-slider"
+                        type="range"
+                        min="5"
+                        max="60"
+                        step="5"
+                        value="15"
+                      />
+                      <div class="slider-ticks" aria-hidden="true">
+                        <span>+5m</span>
+                        <span>+30m</span>
+                        <span>+60m</span>
+                      </div>
+                    </div>
+
+                    <label class="field-group" for="traffic-note-input">
+                      <span class="field-label">Short Note (opt.)</span>
+                      <input
+                        id="traffic-note-input"
+                        class="input-control"
+                        type="text"
+                        placeholder="e.g. Heavy rain, road closure, or accident"
+                      />
+                    </label>
+                  </div>
+
+                  <button id="report-traffic-btn" type="submit" class="primary-btn">
+                    Add Delay Override
+                  </button>
+                </form>
+
+                <div class="alert-feed-header">
+                  <h3 class="feed-heading">Shared Alert Feed</h3>
+                  <span id="alert-count-badge" class="feed-count">0 events</span>
+                </div>
+                <ul id="alert-feed-list" class="alert-feed-list" aria-live="polite"></ul>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Notes Post-It Board -->
+        <section id="notes-card" class="card notes-card collapsible-card" data-section="notes">
+          <div class="card-header notes-header">
+            <button
+              type="button"
+              class="section-toggle-btn"
+              data-section-toggle="notes"
+              aria-expanded="true"
+            >
+              <span class="section-toggle-text">
+                <span class="section-heading-row">
+                  <span class="card-title notes-title">Notes</span>
+                  <span id="summary-notes" class="section-summary"></span>
+                </span>
+              </span>
+              <span class="section-chevron" aria-hidden="true">▾</span>
+            </button>
+          </div>
+          <div class="card-collapse-wrap">
+            <div class="card-collapse-inner">
+              <form id="add-note-form" class="add-note-form">
+                <input
+                  id="room-notes-input"
+                  class="input-control"
+                  type="text"
+                  aria-label="Note"
+                  placeholder="Table preferences, dress code, or meetup pin..."
+                  required
+                />
+                <button id="add-note-btn" type="submit" class="primary-btn compact-primary add-note-btn">
+                  Add Note
+                </button>
+              </form>
+              <p id="notes-status" class="inline-feedback hidden"></p>
+              <div id="notes-grid" class="notes-grid" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="footer-band">
+        <img
+          src="assets/Gemini_Generated_Image_5f933b1495cacbbd.png"
+          alt=""
+          class="footer-banner"
+          aria-hidden="true"
+        />
+        <footer class="page-footer">
+          <span class="footer-brand">Table &amp; Traffic</span>
+          <span class="footer-sep" aria-hidden="true">·</span>
+          <span id="geo-provider-badge" class="footer-status-item">OpenStreetMap (Local)</span>
+          <span class="footer-sep" aria-hidden="true">·</span>
+          <span id="storage-badge" class="footer-status-item">In-Memory Mode</span>
+          <span class="footer-sep" aria-hidden="true">·</span>
+          <span id="live-clock-badge" class="footer-status-item">Now: --:--</span>
+        </footer>
+      </div>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
